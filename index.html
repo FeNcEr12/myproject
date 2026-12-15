@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>یه پیام بلای تو 💌</title>
+<meta name="claude:search" content="A playful interactive Persian message page. The recipient opens a colorful envelope, reads a personalized request and answers with Yes or No. The No button runs away from the cursor or finger, while Yes leads to a thank-you screen asking for a phone number. Similar to a cute proposal or invitation card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#ff9ac1; --bg2:#ffd86b; --bg3:#7be0c3; --bg4:#a98bff;
+  --ink:#3a2459; --muted:#5a4a78;
+  --yes:#19c37d; --yes-ink:#fff; --no:#ff5d8f; --accent:#a98bff;
+  --field:#fff; --line:#e6dcff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --field:#3a2a5c; --line:#55427f;
+  }
+}
+:root[data-theme="dark"]{
+  --field:#3a2a5c; --line:#55427f;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  font-family:"Vazirmatn",Tahoma,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2) 35%,var(--bg3) 65%,var(--bg4));
+  background-size:300% 300%;
+  animation:flow 14s ease infinite;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;overflow:hidden;
+}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.card{
+  width:100%;max-width:460px;padding:10px;text-align:center;
+  text-shadow:0 1px 14px rgba(255,255,255,.55);
+  position:relative;
+}
+.screen{display:none}
+.screen.on{display:block;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(14px)}to{opacity:1;transform:none}}
+.big{font-size:110px;text-shadow:none;line-height:1;margin:6px 0 14px;display:inline-block}
+#envelope{cursor:pointer;border:0;background:none;animation:wiggle 2.2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.08)}}
+h1{font-size:32px;font-weight:900;margin:0 0 10px}
+p{font-size:19px;line-height:2;margin:0 0 18px;color:var(--ink)}
+.hint{font-size:14px;color:var(--muted)}
+.row{display:flex;gap:14px;justify-content:center;align-items:center;min-height:64px;margin-top:8px}
+button{font-family:inherit;cursor:pointer}
+.btn{
+  border:0;border-radius:999px;padding:14px 34px;font-size:19px;font-weight:900;
+  transition:transform .15s ease;
+}
+.btn:active{transform:scale(.95)}
+#yes{background:var(--yes);color:var(--yes-ink);box-shadow:0 8px 20px rgba(25,195,125,.45)}
+#no{background:var(--no);color:#fff;box-shadow:0 8px 20px rgba(255,93,143,.4);transition:left .25s ease,top .25s ease,transform .15s}
+#no.run{position:fixed;z-index:20;max-width:calc(100vw - 24px);padding:12px 22px;font-size:16px;line-height:1.5}
+input{
+  width:100%;direction:ltr;text-align:center;font-family:inherit;font-size:22px;font-weight:700;
+  padding:14px;border-radius:18px;border:3px solid var(--line);background:var(--field);color:var(--ink);
+  outline:none;margin-bottom:14px;
+}
+input:focus{border-color:var(--accent)}
+input,textarea{text-shadow:none}
+textarea{width:100%;font-family:inherit;font-size:17px;padding:14px;border-radius:18px;border:3px solid var(--line);background:var(--field);color:var(--ink);outline:none;margin-bottom:14px;resize:none}
+textarea:focus{border-color:var(--accent)}
+.sm{font-size:14px;color:var(--muted);margin:0 0 14px;line-height:1.8}
+.err{color:var(--no);font-size:14px;min-height:22px;margin:-4px 0 8px}
+.row{flex-wrap:wrap}
+.btn.soft{background:rgba(255,255,255,.75);color:var(--ink);border:3px solid var(--accent);font-size:16px;padding:10px 22px;margin-top:14px;text-shadow:none}
+#send{background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(169,139,255,.5);width:100%}
+.link{display:inline-block;text-decoration:none;color:#fff;background:var(--yes);border-radius:999px;padding:12px 26px;font-weight:700;margin-top:6px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:30}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#bg span{position:absolute;bottom:-60px;opacity:.7;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-125vh) rotate(25deg)}}
+.card{z-index:1}
+#choices{opacity:0;pointer-events:none;transition:opacity .7s ease}
+#choices.on{opacity:1;pointer-events:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.chips span{background:rgba(255,255,255,.85);color:#3a2459;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:700;border:2px solid var(--accent);text-shadow:none}
+@media (prefers-reduced-motion: reduce){
+  #bg{display:none}
+  body,#envelope{animation:none}
+  .screen.on{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="card">
+
+  <section class="screen on" id="s1">
+    <button id="envelope" class="big" aria-label="باز کردن پیام">💌</button>
+    <h1 id="hello"></h1>
+    <p class="hint">ی چیزی میخواستم بهت بگم . بزن روی این شومبولی بالا تا ببینی.</p>
+  </section>
+
+  <section class="screen" id="s2">
+    <h1 id="title"></h1>
+    <p id="msg"></p>
+    <div id="choices">
+    <p class="sm" id="pick">حتماً یکی از اینا رو انتخاب کن 😉</p>
+    <div class="row">
+      <button class="btn" id="yes">آلههه</button>
+      <button class="btn" id="no">نع</button>
+    </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s5">
+    <div class="big">💌</div>
+    <h1>قبل از جواب دادن…</h1>
+    <p class="sm" id="likesTitle">چیزایی دلباله تو که خیلی دوست دالم:</p>
+    <div class="chips" id="likes"></div>
+    <p id="moreText"></p>
+    <div class="row">
+      <button class="btn" id="yes2">آلههههه</button>
+      <button class="btn soft" id="think">بذار یه کم فکر کنم ⏳</button>
+      <button class="btn soft" id="no2">نه نوموخوام</button>
+    </div>
+    <p class="sm" id="moreNote"></p>
+  </section>
+
+  <section class="screen" id="s6">
+    <div class="big">🤗</div>
+    <h1>عب نداله</h1>
+    <p id="friendText"></p>
+    <textarea id="reason" rows="3" placeholder="دلیلت رو اینجا بنویس (اختیاری)"></textarea>
+    <p class="sm" id="reasonNote"></p>
+    <button class="btn" id="sendNo">ارسال</button>
+    <button class="btn soft" id="skipNo">دوست ندالم بنویسم</button>
+  </section>
+
+  <section class="screen" id="s7">
+    <div class="big">🌈</div>
+    <h1>تموم شد 🌈</h1>
+    <p id="friendDone"></p>
+  </section>
+
+  <section class="screen" id="s8">
+    <div class="big">⏳</div>
+    <h1>هر چقدر زمان لازم داری</h1>
+    <p id="thinkDone"></p>
+  </section>
+
+  <section class="screen" id="s3">
+    <div class="big">🎉</div>
+    <h1>وااای ممنوننننننننن</h1>
+    <p>ملسی ازت . میشه شمالتم بدی ؟ </p>
+    <input id="phone" type="tel" inputmode="tel" placeholder="09123456789" autocomplete="tel">
+    <div class="err" id="err"></div>
+    <p class="sm" id="phoneNote"></p>
+    <button class="btn" id="send">بفرست برام شمارتو خوجگل </button>
+  </section>
+
+  <section class="screen" id="s4">
+    <div class="big">🥳</div>
+    <h1> مرسی گل . الان دوستمی دیگهههه ؟ </h1>
+    <p id="bye"></p>
+  </section>
+
+</main>
+
+<script>
+/* ===== اینجا رو شخصی‌سازی کن ===== */
+const CFG = {
+  to: "گل",                       // اسم کسی که پیام رو می‌گیره
+  from: "علی",                      // اسم تو
+  title: "یه چیزی هست که می‌خوام بهت بگم…",
+  message: "از وقتی با هم آشنا شدیم، حرف زدن باهات برام خیلی خوب بوده و خیلی حالم رو خوب کردی . دلم می‌خواد بیشتر همدیگه رو بشناسیم و بقیه چیزا . تو نظلت چیه گل ؟",
+  more: "شاید به سن، فاصله، یا اینکه تو کدوم شهری و من کدوم شهر فکر کنی. ولی هیچ‌کدوم ملاک نیست. اگه تو هم دوست داشته باشی، خیلی خوشحال می‌شم.",
+  moreNote: "اگه این پیشنهاد رو هم دوست نداری، راحت بگو نه. هیچ چیزی بینمون عوض نمی‌شه و همین دوستی عادی‌مون رو ادامه می‌دیم 🌈",
+  friend: "کاملاً قبوله. اگه دوست داری دلیلش رو بنویس تا بدونم، ولی اجباری نیست.",
+  likes: ["رفتار خوبت 😄", "مهلبونی ات", "انرژی خوبی که داری ✨"],   // چیزایی که واقعاً توش دوست داری (عوضشون کن یا خالی بذار)
+  thinkDone: "هیچ عجله‌ای نیست . فکلاتو کلدی بهم بوگو",
+  friendDone: "ممنون که صادق بودی و راستش رو گفتی .",
+  noLabels: ["ناع", "مطمئنی؟ 🥺", "دلت میاد دل {from} رو بشکنی؟ 💔", "چلا"],  // متن دکمه‌ی «نه» در هر تلاش
+  senderPhone: "989395118865",                  // شماره‌ی واتساپ تو با کد کشور و بدون + (مثلاً 989121234567)
+  telegram: "qfen3er",                     // یوزرنیم تلگرام تو بدون @
+  formEndpoint: "https://api.web3forms.com/submit",                 // آدرس فرم برای ارسال خودکار به ایمیل تو (توضیحش پایین‌تر)
+  formFields: {access_key: "1307acf0-2d57-4f65-990b-926653fc7d2c"}                   // فیلدهای ثابت فرم، مثلاً {access_key: "کلید تو"}
+};
+
+const $ = id => document.getElementById(id);
+const show = n => { document.querySelectorAll('.screen').forEach(s => s.classList.remove('on')); $('s'+n).classList.add('on'); };
+$('hello').textContent = 'سلام ' + CFG.to + ' 👋';
+$('title').textContent = CFG.title;
+$('msg').textContent = CFG.message;
+$('moreText').textContent = CFG.more;
+$('friendText').textContent = CFG.friend;
+$('moreNote').textContent = CFG.moreNote;
+$('friendDone').textContent = CFG.friendDone;
+$('thinkDone').textContent = CFG.thinkDone;
+(CFG.likes || []).forEach(t => { const sp = document.createElement('span'); sp.textContent = t; $('likes').appendChild(sp); });
+if(!(CFG.likes || []).length) $('likesTitle').hidden = true;
+$('phoneNote').textContent = 'شماره‌ات فقط برای ' + CFG.from + ' فرستاده می‌شه.';
+$('reasonNote').textContent = 'این نوشته فقط برای ' + CFG.from + ' فرستاده می‌شه.';
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function typeMsg(){
+  const el = $('msg'), full = CFG.message, ch = $('choices');
+  if(calm){ el.textContent = full; ch.classList.add('on'); return; }
+  el.textContent = ''; let i = 0, done = false, t = 0;
+  const finish = () => { if(done) return; done = true; clearInterval(t); el.textContent = full; ch.classList.add('on'); };
+  t = setInterval(() => { i++; el.textContent = full.slice(0, i); if(i >= full.length) finish(); }, 32);
+  el.addEventListener('click', finish);
+}
+$('envelope').addEventListener('click', () => { show(2); burst(40); typeMsg(); });
+$('think').addEventListener('click', () => { report({answer: 'می‌خواد فکر کنه ⏳'}); show(8); });
+
+/* دکمه‌ی «نه» که فرار می‌کنه */
+const no = $('no'), yes = $('yes');
+const labels = CFG.noLabels.map(t => t.replace('{from}', CFG.from));
+let dodges = 0, scale = 1;
+let lastTry = 0, letterShown = false;
+function dodge(e, real){
+  if(e){ e.preventDefault(); }
+  if(letterShown) return;
+  const now = Date.now();
+  if(real !== false && now - lastTry > 350){
+    dodges++; lastTry = now;
+    if(dodges >= labels.length-1 && !letterShown){ letterShown = true; setTimeout(() => { no.style.display = 'none'; show(5); burst(30); }, 1500); }
+  }
+  no.classList.add('run');
+  no.textContent = labels[Math.min(dodges, labels.length-1)];
+  const w = no.offsetWidth || 100, h = no.offsetHeight || 50, m = 12;
+  const maxX = window.innerWidth - w - m, maxY = window.innerHeight - h - m;
+  const y0 = yes.getBoundingClientRect();
+  let x, y, tries = 0;
+  do {
+    x = m + Math.random()*Math.max(0,maxX-m);
+    y = m + Math.random()*Math.max(0,maxY-m);
+    tries++;
+  } while (tries < 20 && x < y0.right+20 && x+w > y0.left-20 && y < y0.bottom+20 && y+h > y0.top-20);
+  no.style.left = x + 'px';
+  no.style.top = y + 'px';
+  scale = Math.min(1.7, 1 + dodges*0.08);
+  yes.style.transform = 'scale(' + scale + ')';
+}
+['pointerenter','pointerdown','touchstart','focus'].forEach(ev => no.addEventListener(ev, dodge, {passive:false}));
+no.addEventListener('click', e => { e.preventDefault(); dodge(); });
+window.addEventListener('pointermove', e => {
+  if(!$('s2').classList.contains('on')) return;
+  const r = no.getBoundingClientRect(), cx = r.left+r.width/2, cy = r.top+r.height/2;
+  if(Math.hypot(e.clientX-cx, e.clientY-cy) < 70 && dodges>0) dodge(null, false);
+});
+
+const goYes = () => { show(3); burst(120); setTimeout(()=>$('phone').focus(), 300); };
+yes.addEventListener('click', goYes);
+$('yes2').addEventListener('click', goYes);
+$('no2').addEventListener('click', () => show(6));
+
+/* ارسال جواب برای تو */
+const fa2en = t => t.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+async function report(data){
+  if(!CFG.formEndpoint) return false;
+  try{
+    const fd = new FormData();
+    const all = Object.assign({subject: 'جواب ' + CFG.to, name: CFG.to, time: new Date().toLocaleString('fa-IR')}, CFG.formFields, data);
+    Object.keys(all).forEach(k => fd.append(k, all[k]));
+    const r = await fetch(CFG.formEndpoint, {method:'POST', body:fd, headers:{Accept:'application/json'}});
+    return r.ok;
+  }catch(e){ return false; }
+}
+function setLinks(wa, tg, text){
+  const t = encodeURIComponent(text);
+  if(CFG.senderPhone){ wa.href = 'https://wa.me/' + CFG.senderPhone + '?text=' + t; wa.target = '_blank'; wa.rel = 'noopener'; wa.hidden = false; }
+  if(CFG.telegram){ tg.href = 'https://t.me/' + CFG.telegram + '?text=' + t; tg.target = '_blank'; tg.rel = 'noopener'; tg.hidden = false; }
+}
+
+$('send').addEventListener('click', async () => {
+  const raw = $('phone').value.replace(/[\s\-()]/g,'');
+  const digits = raw.replace(/\D/g,'');
+  if(digits.length < 8 || !/^\+?[0-9۰-۹]+$/.test(raw)){ $('err').textContent = 'شماره درست نیست، یه بار دیگه چک کن 🙂'; return; }
+  $('err').textContent = '';
+  const num = fa2en(raw);
+  $('send').disabled = true;
+  report({answer: 'بله 💖', phone: num});
+  $('bye').textContent = CFG.from + ' خیلی زود بهت پیام می‌ده 💕';
+  setLinks($('wa'), $('tg'), 'سلام ' + CFG.from + '! من ' + CFG.to + ' هستم. جوابم «بله» بود 💖 شماره‌ام: ' + num);
+  show(4); burst(80);
+});
+
+async function sendNo(withReason){
+  const reason = withReason ? $('reason').value.trim() : '';
+  $('sendNo').disabled = true; $('skipNo').disabled = true;
+  report({answer: 'نه 🤝 (دوستی عادی)', reason: reason || '(دلیلی ننوشت)'});
+  show(7);
+}
+$('sendNo').addEventListener('click', () => sendNo(true));
+$('skipNo').addEventListener('click', () => sendNo(false));
+
+/* قلب‌های شناور پس‌زمینه */
+(function(){
+  if(calm) return;
+  const box = document.createElement('div'); box.id = 'bg'; document.body.prepend(box);
+  const em = ['💖','💕','🌸','✨','💛','🦋'];
+  for(let i = 0; i < 14; i++){
+    const e = document.createElement('span'); e.textContent = em[i % em.length];
+    e.style.left = (Math.random()*100) + '%'; e.style.fontSize = (18 + Math.random()*26) + 'px';
+    e.style.animationDuration = (9 + Math.random()*10) + 's'; e.style.animationDelay = (-Math.random()*15) + 's';
+    box.appendChild(e);
+  }
+})();
+
+/* کانفتی */
+const cv = $('fx'), cx = cv.getContext('2d');
+let parts = [], raf = 0;
+function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', fit); fit();
+function burst(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#ff5d8f','#ffd86b','#19c37d','#a98bff','#4cc9f0'];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2,y:innerHeight/2.2,vx:(Math.random()-.5)*14,vy:Math.random()*-13-2,s:5+Math.random()*7,c:cols[i%cols.length],e:(i%3===0?['💖','💕','🌸','✨'][i%4]:null),r:Math.random()*6,l:90+Math.random()*40});
+  if(!raf) tick();
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts = parts.filter(p => p.l-- > 0);
+  parts.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.r+=.2; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); if(p.e){ cx.font=(p.s*3)+'px serif'; cx.fillText(p.e,0,0); } else { cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); } cx.restore(); });
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+  if(!raf) cx.clearRect(0,0,cv.width,cv.height);
+}
+</script>
+</body>
+</html>
